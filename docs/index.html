@@ -32,7 +32,7 @@
     "operatingSystem": "macOS, Linux, Windows",
     "programmingLanguage": "Rust",
     "license": "https://opensource.org/licenses/MIT",
-    "url": "https://github.com/omarafet/rustdust",
+    "url": "https://github.com/OmarAfet/rustdust",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -43,11 +43,15 @@
     :root{
       --bg:#0d1117;
       --surface:#161b22;
+      --surface-hover:#1c2129;
       --border:#30363d;
+      --border-hover:#484f58;
       --text:#e6edf3;
       --muted:#7d8590;
       --accent:#f0883e;
+      --accent-glow:rgba(240,136,62,0.15);
       --green:#3fb950;
+      --green-glow:rgba(63,185,80,0.12);
       --red:#f85149;
       --blue:#58a6ff;
       --font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
@@ -62,89 +66,252 @@
       color:var(--text);
       line-height:1.6;
       -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
     }
 
-    a{color:var(--blue);text-decoration:none}
-    a:hover{text-decoration:underline}
+    a{color:var(--blue);text-decoration:none;transition:color .2s}
+    a:hover{color:var(--accent);text-decoration:none}
+
+    /* --- Animations --- */
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(24px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes fadeIn{
+      from{opacity:0}
+      to{opacity:1}
+    }
+    @keyframes glow{
+      0%,100%{box-shadow:0 0 20px var(--accent-glow)}
+      50%{box-shadow:0 0 40px var(--accent-glow),0 0 60px rgba(240,136,62,0.05)}
+    }
+    @keyframes typeIn{
+      from{width:0}
+      to{width:100%}
+    }
+    @keyframes blink{
+      0%,100%{opacity:1}
+      50%{opacity:0}
+    }
+    @keyframes slideIn{
+      from{opacity:0;transform:translateX(-12px)}
+      to{opacity:1;transform:translateX(0)}
+    }
+    .fade-up{
+      opacity:0;
+      transform:translateY(24px);
+      transition:opacity .6s ease,transform .6s ease;
+    }
+    .fade-up.visible{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    /* --- Nav --- */
+    nav{
+      position:fixed;
+      top:0;left:0;right:0;
+      z-index:100;
+      padding:14px 24px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:rgba(13,17,23,0.8);
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      border-bottom:1px solid transparent;
+      transition:border-color .3s;
+    }
+    nav.scrolled{border-bottom-color:var(--border)}
+    nav .logo{
+      font-weight:800;
+      font-size:1.1rem;
+      letter-spacing:-0.02em;
+    }
+    nav .logo span{color:var(--accent)}
+    nav .nav-links{display:flex;gap:20px;align-items:center}
+    nav .nav-links a{
+      color:var(--muted);
+      font-size:0.9rem;
+      transition:color .2s;
+    }
+    nav .nav-links a:hover{color:var(--text)}
+    .gh-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:6px;
+      padding:6px 14px;
+      color:var(--text) !important;
+      font-size:0.85rem;
+      font-weight:500;
+      transition:border-color .2s,background .2s;
+    }
+    .gh-btn:hover{
+      background:var(--surface-hover);
+      border-color:var(--border-hover);
+    }
+    .gh-btn svg{width:18px;height:18px;fill:var(--text)}
 
     /* --- Hero --- */
     .hero{
-      max-width:720px;
+      max-width:780px;
       margin:0 auto;
-      padding:80px 24px 48px;
+      padding:140px 24px 64px;
       text-align:center;
     }
     .hero h1{
-      font-size:3rem;
+      font-size:clamp(2.5rem,8vw,4rem);
       font-weight:800;
-      letter-spacing:-0.03em;
-      margin-bottom:8px;
+      letter-spacing:-0.04em;
+      margin-bottom:12px;
+      animation:fadeUp .8s ease both;
     }
-    .hero h1 span{color:var(--accent)}
+    .hero h1 span{
+      color:var(--accent);
+      position:relative;
+    }
     .hero .tagline{
-      font-size:1.2rem;
+      font-size:clamp(1rem,3vw,1.3rem);
       color:var(--muted);
-      margin-bottom:32px;
+      margin-bottom:40px;
+      animation:fadeUp .8s ease .15s both;
     }
+    .hero .tagline code{
+      background:var(--surface);
+      padding:2px 8px;
+      border-radius:4px;
+      font-family:var(--font-mono);
+      color:var(--accent);
+      font-size:0.95em;
+    }
+
+    .hero-actions{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+      animation:fadeUp .8s ease .3s both;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:12px 28px;
+      border-radius:8px;
+      font-size:0.95rem;
+      font-weight:600;
+      cursor:pointer;
+      border:none;
+      transition:all .25s ease;
+      text-decoration:none !important;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:var(--bg);
+      box-shadow:0 0 20px var(--accent-glow);
+    }
+    .btn-primary:hover{
+      background:#f59a57;
+      box-shadow:0 0 30px rgba(240,136,62,0.3);
+      transform:translateY(-1px);
+    }
+    .btn-primary svg{width:18px;height:18px;fill:var(--bg)}
+    .btn-secondary{
+      background:var(--surface);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    .btn-secondary:hover{
+      background:var(--surface-hover);
+      border-color:var(--border-hover);
+      transform:translateY(-1px);
+    }
+    .btn-secondary svg{width:18px;height:18px;fill:var(--text)}
 
     .install-box{
       background:var(--surface);
       border:1px solid var(--border);
       border-radius:8px;
-      padding:16px 24px;
-      display:inline-block;
+      padding:14px 24px;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
       font-family:var(--font-mono);
-      font-size:0.95rem;
+      font-size:0.9rem;
       color:var(--green);
-      margin-bottom:48px;
       cursor:pointer;
       position:relative;
-      transition:border-color .2s;
+      transition:all .25s ease;
+      animation:fadeUp .8s ease .45s both;
     }
-    .install-box:hover{border-color:var(--accent)}
+    .install-box:hover{
+      border-color:var(--accent);
+      box-shadow:0 0 20px var(--accent-glow);
+    }
     .install-box .prompt{color:var(--muted);user-select:none}
+    .install-box .copy-icon{
+      color:var(--muted);
+      transition:color .2s;
+      flex-shrink:0;
+    }
+    .install-box:hover .copy-icon{color:var(--text)}
     .install-box .tooltip{
       position:absolute;
-      top:-32px;
+      top:-36px;
       left:50%;
       transform:translateX(-50%);
       background:var(--accent);
       color:var(--bg);
-      padding:2px 10px;
-      border-radius:4px;
+      padding:4px 12px;
+      border-radius:6px;
       font-size:0.75rem;
       font-family:var(--font-sans);
+      font-weight:600;
       opacity:0;
-      transition:opacity .2s;
+      transform:translateX(-50%) translateY(4px);
+      transition:all .2s ease;
       pointer-events:none;
+      white-space:nowrap;
     }
-    .install-box.copied .tooltip{opacity:1}
+    .install-box.copied .tooltip{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
 
     /* --- Demo --- */
     .demo{
-      max-width:640px;
-      margin:0 auto 64px;
+      max-width:660px;
+      margin:0 auto 80px;
       padding:0 24px;
     }
     .terminal{
       background:var(--surface);
       border:1px solid var(--border);
-      border-radius:10px;
+      border-radius:12px;
       overflow:hidden;
+      box-shadow:0 16px 48px rgba(0,0,0,0.3),0 0 0 1px rgba(255,255,255,0.03);
+      transition:box-shadow .3s,transform .3s;
+    }
+    .terminal:hover{
+      box-shadow:0 20px 60px rgba(0,0,0,0.4),0 0 0 1px rgba(255,255,255,0.05);
+      transform:translateY(-2px);
     }
     .terminal-bar{
-      background:#21262d;
-      padding:10px 16px;
+      background:#1c2028;
+      padding:12px 16px;
       display:flex;
       gap:8px;
       align-items:center;
     }
-    .terminal-dot{
-      width:12px;height:12px;border-radius:50%;
-    }
-    .terminal-dot.r{background:var(--red)}
-    .terminal-dot.y{background:var(--accent)}
-    .terminal-dot.g{background:var(--green)}
+    .terminal-dot{width:12px;height:12px;border-radius:50%}
+    .terminal-dot.r{background:#ff5f57}
+    .terminal-dot.y{background:#febc2e}
+    .terminal-dot.g{background:#28c840}
     .terminal-title{
       flex:1;
       text-align:center;
@@ -153,41 +320,98 @@
       font-family:var(--font-mono);
     }
     .terminal-body{
-      padding:20px;
+      padding:20px 24px;
       font-family:var(--font-mono);
       font-size:0.85rem;
-      line-height:1.7;
+      line-height:1.8;
       overflow-x:auto;
     }
     .terminal-body .prompt{color:var(--muted)}
     .terminal-body .cmd{color:var(--green)}
     .terminal-body .highlight{color:var(--accent)}
     .terminal-body .size{color:var(--green);font-weight:700}
-    .terminal-body .active{background:#30363d;display:inline-block;width:100%;margin:1px 0;padding:0 4px;border-radius:3px}
+    .terminal-body .row{
+      opacity:0;
+      animation:slideIn .4s ease both;
+    }
+    .terminal-body .active{
+      background:rgba(48,54,61,0.6);
+      display:inline-block;
+      width:100%;
+      margin:1px 0;
+      padding:2px 6px;
+      border-radius:4px;
+    }
     .terminal-body .check{color:var(--red)}
     .terminal-body .dim{color:var(--muted)}
+    .terminal-body .freed{
+      padding-top:4px;
+      border-top:1px solid var(--border);
+      margin-top:8px;
+    }
+
+    /* --- Section Header --- */
+    .section-header{
+      text-align:center;
+      margin-bottom:32px;
+    }
+    .section-header h2{
+      font-size:1.6rem;
+      font-weight:700;
+      letter-spacing:-0.02em;
+      margin-bottom:8px;
+    }
+    .section-header p{
+      color:var(--muted);
+      font-size:1rem;
+    }
 
     /* --- Features --- */
     .features{
-      max-width:720px;
+      max-width:780px;
       margin:0 auto;
-      padding:0 24px 64px;
+      padding:0 24px 80px;
+    }
+    .features-grid{
       display:grid;
       grid-template-columns:1fr 1fr;
       gap:16px;
     }
-    @media(max-width:560px){.features{grid-template-columns:1fr}}
+    @media(max-width:560px){.features-grid{grid-template-columns:1fr}}
 
     .feature{
       background:var(--surface);
       border:1px solid var(--border);
-      border-radius:8px;
-      padding:20px;
+      border-radius:10px;
+      padding:24px;
+      transition:all .3s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .feature::before{
+      content:'';
+      position:absolute;
+      top:0;left:0;right:0;
+      height:2px;
+      background:linear-gradient(90deg,transparent,var(--accent),transparent);
+      opacity:0;
+      transition:opacity .3s;
+    }
+    .feature:hover{
+      border-color:var(--border-hover);
+      transform:translateY(-2px);
+      box-shadow:0 8px 24px rgba(0,0,0,0.2);
+    }
+    .feature:hover::before{opacity:1}
+    .feature-icon{
+      font-size:1.5rem;
+      margin-bottom:10px;
+      display:block;
     }
     .feature h3{
       font-size:0.95rem;
+      font-weight:600;
       margin-bottom:6px;
-      color:var(--text);
     }
     .feature p{
       font-size:0.85rem;
@@ -197,15 +421,9 @@
 
     /* --- Usage --- */
     .usage{
-      max-width:720px;
+      max-width:780px;
       margin:0 auto;
-      padding:0 24px 64px;
-    }
-    .usage h2{
-      font-size:1.4rem;
-      font-weight:700;
-      margin-bottom:16px;
-      text-align:center;
+      padding:0 24px 80px;
     }
     .usage-grid{
       display:grid;
@@ -216,8 +434,13 @@
     .usage-item{
       background:var(--surface);
       border:1px solid var(--border);
-      border-radius:8px;
-      padding:14px 18px;
+      border-radius:10px;
+      padding:18px 20px;
+      transition:all .25s ease;
+    }
+    .usage-item:hover{
+      border-color:var(--border-hover);
+      background:var(--surface-hover);
     }
     .usage-item code{
       font-family:var(--font-mono);
@@ -228,28 +451,89 @@
     }
     .usage-item p{font-size:0.8rem;color:var(--muted)}
 
+    /* --- Platforms --- */
+    .platforms{
+      max-width:780px;
+      margin:0 auto;
+      padding:0 24px 80px;
+      text-align:center;
+    }
+    .platform-badges{
+      display:flex;
+      gap:24px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:24px;
+    }
+    .platform-badge{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-size:0.9rem;
+    }
+    .platform-badge svg{width:22px;height:22px;fill:var(--muted)}
+
     /* --- Footer --- */
     footer{
       text-align:center;
-      padding:32px 24px 48px;
+      padding:40px 24px 56px;
       color:var(--muted);
       font-size:0.85rem;
+      border-top:1px solid var(--border);
     }
-    footer a{color:var(--blue)}
+    footer .footer-links{
+      display:flex;
+      gap:24px;
+      justify-content:center;
+      margin-bottom:12px;
+    }
+    footer a{color:var(--muted);transition:color .2s}
+    footer a:hover{color:var(--text)}
   </style>
 </head>
 <body>
 
+  <!-- Nav -->
+  <nav id="nav">
+    <div class="logo">rust<span>dust</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#usage">Usage</a>
+      <a href="https://github.com/OmarAfet/rustdust" class="gh-btn">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
   <section class="hero">
     <h1>rust<span>dust</span></h1>
     <p class="tagline">Find and clean Rust <code>target/</code> directories to free disk space.</p>
+
+    <div class="hero-actions">
+      <a href="https://github.com/OmarAfet/rustdust" class="btn btn-primary">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        View on GitHub
+      </a>
+      <a href="https://github.com/OmarAfet/rustdust/releases" class="btn btn-secondary">
+        <svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0a1 1 0 011 1v5.586l2.293-2.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L7 6.586V1a1 1 0 011-1zM2 10a1 1 0 011 1v2h10v-2a1 1 0 112 0v2a2 2 0 01-2 2H3a2 2 0 01-2-2v-2a1 1 0 011-1z"/></svg>
+        Download
+      </a>
+    </div>
+
     <div class="install-box" onclick="copyInstall(this)">
       <span class="tooltip">Copied!</span>
-      <span class="prompt">$ </span>cargo install --git https://github.com/omarafet/rustdust.git
+      <span class="prompt">$ </span>cargo install --git https://github.com/OmarAfet/rustdust.git
+      <span class="copy-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 010 1.5h-1.5a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-1.5a.75.75 0 011.5 0v1.5A1.75 1.75 0 019.25 16h-7.5A1.75 1.75 0 010 14.25zM5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0114.25 11h-7.5A1.75 1.75 0 015 9.25zm1.75-.25a.25.25 0 00-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 00.25-.25v-7.5a.25.25 0 00-.25-.25z"/></svg>
+      </span>
     </div>
   </section>
 
-  <section class="demo">
+  <!-- Demo -->
+  <section class="demo fade-up">
     <div class="terminal">
       <div class="terminal-bar">
         <div class="terminal-dot r"></div>
@@ -257,75 +541,133 @@
         <div class="terminal-dot g"></div>
         <div class="terminal-title">rustdust</div>
       </div>
-      <div class="terminal-body">
-        <div><span class="prompt">$ </span><span class="cmd">rustdust ~/projects</span></div>
+      <div class="terminal-body" id="terminal-body">
+        <div class="row" style="animation-delay:.1s"><span class="prompt">$ </span><span class="cmd">rustdust ~/projects</span></div>
         <br>
-        <div>Found 5 <span class="highlight">target/</span> directories totaling <span class="size">14.72 GB</span> <span class="dim">(379ms)</span></div>
+        <div class="row" style="animation-delay:.6s">Found 5 <span class="highlight">target/</span> directories totaling <span class="size">14.72 GB</span> <span class="dim">(379ms)</span></div>
         <br>
-        <div>Select directories to delete <span class="dim">(Space to toggle, Enter to confirm)</span></div>
-        <div class="active"> &gt; <span class="check">[x]</span> ~/projects/big-app/target <span class="dim">(6.48 GB)</span></div>
-        <div class="active"> &gt; <span class="check">[x]</span> ~/projects/web-api/target <span class="dim">(4.21 GB)</span></div>
-        <div>   [ ] ~/projects/cli-tool/target <span class="dim">(2.17 GB)</span></div>
-        <div>   [ ] ~/projects/utils/target <span class="dim">(1.05 GB)</span></div>
-        <div>   [ ] ~/projects/playground/target <span class="dim">(812.30 MB)</span></div>
+        <div class="row" style="animation-delay:.9s">Select directories to delete <span class="dim">(Space to toggle, Enter to confirm)</span></div>
+        <div class="row active" style="animation-delay:1.1s"> &gt; <span class="check">[x]</span> ~/projects/big-app/target <span class="dim">(6.48 GB)</span></div>
+        <div class="row active" style="animation-delay:1.25s"> &gt; <span class="check">[x]</span> ~/projects/web-api/target <span class="dim">(4.21 GB)</span></div>
+        <div class="row" style="animation-delay:1.4s">&nbsp;&nbsp; [ ] ~/projects/cli-tool/target <span class="dim">(2.17 GB)</span></div>
+        <div class="row" style="animation-delay:1.55s">&nbsp;&nbsp; [ ] ~/projects/utils/target <span class="dim">(1.05 GB)</span></div>
+        <div class="row" style="animation-delay:1.7s">&nbsp;&nbsp; [ ] ~/projects/playground/target <span class="dim">(812.30 MB)</span></div>
         <br>
-        <div><span class="dim">Freed</span> <span class="size">10.69 GB</span></div>
+        <div class="row freed" style="animation-delay:2.1s"><span class="dim">Freed</span> <span class="size">10.69 GB</span></div>
       </div>
     </div>
   </section>
 
-  <section class="features">
-    <div class="feature">
-      <h3>Parallel scanning</h3>
-      <p>Rayon work-stealing parallelizes both directory traversal and size calculation across all CPU cores.</p>
+  <!-- Features -->
+  <section class="features" id="features">
+    <div class="section-header fade-up">
+      <h2>Built for speed</h2>
+      <p>Every millisecond counts when you're scanning thousands of directories.</p>
     </div>
-    <div class="feature">
-      <h3>Intelligent cache</h3>
-      <p>Binary cache with mtime invalidation. Repeat scans return near-instantly.</p>
-    </div>
-    <div class="feature">
-      <h3>macOS optimized</h3>
-      <p>Uses <code>getattrlistbulk</code> to batch readdir+stat into a single syscall on APFS.</p>
-    </div>
-    <div class="feature">
-      <h3>Cross-platform</h3>
-      <p>Works on macOS, Linux, and Windows. Platform optimizations applied automatically.</p>
+    <div class="features-grid">
+      <div class="feature fade-up">
+        <span class="feature-icon">&#9889;</span>
+        <h3>Parallel scanning</h3>
+        <p>Rayon work-stealing parallelizes both directory traversal and size calculation across all CPU cores.</p>
+      </div>
+      <div class="feature fade-up">
+        <span class="feature-icon">&#128451;</span>
+        <h3>Intelligent cache</h3>
+        <p>Binary cache with mtime invalidation. Repeat scans return near-instantly without touching the filesystem.</p>
+      </div>
+      <div class="feature fade-up">
+        <span class="feature-icon">&#63743;</span>
+        <h3>macOS optimized</h3>
+        <p>Uses <code style="background:var(--bg);padding:1px 6px;border-radius:3px;font-size:0.85em">getattrlistbulk</code> to batch readdir+stat into a single syscall on APFS.</p>
+      </div>
+      <div class="feature fade-up">
+        <span class="feature-icon">&#127760;</span>
+        <h3>Cross-platform</h3>
+        <p>Works on macOS, Linux, and Windows. Platform-specific optimizations are applied automatically.</p>
+      </div>
     </div>
   </section>
 
-  <section class="usage">
-    <h2>Usage</h2>
+  <!-- Usage -->
+  <section class="usage" id="usage">
+    <div class="section-header fade-up">
+      <h2>Usage</h2>
+    </div>
     <div class="usage-grid">
-      <div class="usage-item">
+      <div class="usage-item fade-up">
         <code>rustdust</code>
         <p>Scan from home directory</p>
       </div>
-      <div class="usage-item">
+      <div class="usage-item fade-up">
         <code>rustdust ~/projects</code>
         <p>Scan a specific directory</p>
       </div>
-      <div class="usage-item">
+      <div class="usage-item fade-up">
         <code>rustdust --fresh</code>
         <p>Ignore cache, recalculate sizes</p>
       </div>
-      <div class="usage-item">
+      <div class="usage-item fade-up">
         <code>rustdust --clear-cache</code>
         <p>Delete the cache file</p>
       </div>
     </div>
   </section>
 
+  <!-- Platforms -->
+  <section class="platforms fade-up">
+    <div class="section-header">
+      <h2>Works everywhere</h2>
+    </div>
+    <div class="platform-badges">
+      <div class="platform-badge">
+        <svg viewBox="0 0 24 24"><path d="M22.037 10.037c-.087-.087-.174-.087-.261-.087-.087 0-.174 0-.348.087-1.044.609-1.914.87-2.61.87-.348 0-.609-.087-.87-.174-.261-.174-.435-.348-.609-.609-.087-.174-.261-.348-.348-.522-.087-.174-.261-.348-.435-.522-.348-.348-.783-.522-1.305-.522-.435 0-.87.174-1.218.435l.174-.609c.174-.522.261-1.044.261-1.479 0-.783-.261-1.392-.783-1.827-.522-.435-1.218-.696-2.088-.696-.87 0-1.653.261-2.349.696-.696.435-1.218 1.044-1.566 1.827-.348.783-.522 1.566-.522 2.436 0 .609.087 1.131.261 1.566-.609-.261-1.305-.435-1.914-.435-.87 0-1.566.261-2.088.783-.522.522-.783 1.218-.783 2.001 0 .696.261 1.305.696 1.827.435.522 1.044.87 1.74 1.044-.174.348-.261.783-.261 1.218 0 .696.261 1.305.783 1.827.522.522 1.131.783 1.827.783.348 0 .696-.087 1.044-.261-.087.348-.087.696-.087 1.044 0 .783.261 1.479.783 2.001.522.522 1.218.783 2.001.783.696 0 1.305-.174 1.827-.609.522-.348.87-.87 1.044-1.479.174.087.435.087.609.087.783 0 1.479-.261 2.001-.783.522-.522.783-1.218.783-2.001 0-.348-.087-.696-.174-1.044.609.174 1.131.261 1.74.261.783 0 1.392-.261 1.914-.783.522-.522.783-1.131.783-1.914 0-.696-.261-1.305-.696-1.827-.435-.435-.957-.696-1.566-.87z"/></svg>
+        macOS
+      </div>
+      <div class="platform-badge">
+        <svg viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.311.015-.466.045C8.756.715 6.756 3.052 6.756 5.667c0 .146.006.293.018.439-.416.03-.832.074-1.246.133C2.286 6.751 0 9.463 0 12.586c0 3.015 2.141 5.624 5.109 6.372.006-.153.015-.305.015-.459V17.55c-.553.113-1.056.133-1.478.04-.474-.105-.869-.384-1.176-.805-.307-.423-.506-.92-.596-1.498-.097-.579-.379-1.061-.869-1.449l-.303-.234c-.17-.133-.264-.28-.264-.44 0-.228.151-.369.455-.369.151 0 .379.044.685.133.304.089.56.256.764.501.379.466.792.806 1.236 1.023.446.216.928.323 1.446.323.379 0 .703-.037.971-.112.268-.075.482-.178.645-.31.098-.659.388-1.175.871-1.553-.879-.109-1.656-.314-2.331-.618-1.387-.621-2.409-1.647-3.066-3.081-.297-.644-.494-1.372-.594-2.186-.098-.813-.148-1.741-.148-2.786 0-1.776.603-3.28 1.807-4.513-.197-.561-.295-1.169-.295-1.821 0-.651.151-1.302.455-1.952.589 0 1.064.098 1.424.295.361.197.751.455 1.172.773.834-.232 1.713-.348 2.634-.348.921 0 1.799.116 2.634.348.422-.319.812-.577 1.172-.773.36-.197.835-.295 1.424-.295.303.651.455 1.302.455 1.952 0 .652-.098 1.26-.295 1.821 1.205 1.233 1.807 2.737 1.807 4.513 0 1.045-.049 1.973-.148 2.786-.098.813-.296 1.542-.593 2.186-.659 1.434-1.68 2.46-3.067 3.081-.675.303-1.452.509-2.331.618.607.475.912 1.225.912 2.254v3.32c0 .154.009.306.015.459C21.859 18.21 24 15.601 24 12.586c0-3.123-2.286-5.835-5.528-6.347-.414-.059-.83-.103-1.246-.133.012-.146.018-.293.018-.439 0-2.615-2-4.952-5.282-5.622-.155-.03-.311-.045-.466-.045z"/></svg>
+        Linux
+      </div>
+      <div class="platform-badge">
+        <svg viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.45H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.45L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+        Windows
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
   <footer>
-    <a href="https://github.com/omarafet/rustdust">GitHub</a>
-    &nbsp;&middot;&nbsp; MIT License
+    <div class="footer-links">
+      <a href="https://github.com/OmarAfet/rustdust">GitHub</a>
+      <a href="https://github.com/OmarAfet/rustdust/releases">Releases</a>
+      <a href="https://github.com/OmarAfet/rustdust/issues">Issues</a>
+    </div>
+    MIT License &middot; Made with Rust
   </footer>
 
   <script>
+    // Copy install command
     function copyInstall(el){
-      navigator.clipboard.writeText('cargo install --git https://github.com/omarafet/rustdust.git');
+      navigator.clipboard.writeText('cargo install --git https://github.com/OmarAfet/rustdust.git');
       el.classList.add('copied');
       setTimeout(()=>el.classList.remove('copied'),1500);
     }
+
+    // Nav scroll effect
+    const nav=document.getElementById('nav');
+    window.addEventListener('scroll',()=>{
+      nav.classList.toggle('scrolled',window.scrollY>20);
+    });
+
+    // Scroll-triggered fade-up animations
+    const observer=new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    },{threshold:0.15});
+    document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
   </script>
 </body>
 </html>
