@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rustdust - Clean Rust target/ directories and free disk space</title>
+  <meta name="description" content="rustdust finds and deletes Rust target/ directories to reclaim gigabytes of disk space. Parallel scanning, binary cache, macOS-optimized.">
+  <meta name="keywords" content="rust, cargo, target directory, disk space, cleanup, build artifacts, developer tools, CLI">
+  <meta name="author" content="Omar Afet">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="rustdust - Clean Rust target/ directories">
+  <meta property="og:description" content="Find and delete Rust target/ directories to reclaim gigabytes of disk space. Fast parallel scanning with intelligent caching.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://omarafet.github.io/rustdust/">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="rustdust - Clean Rust target/ directories">
+  <meta name="twitter:description" content="Find and delete Rust target/ directories to reclaim gigabytes of disk space.">
+
+  <link rel="canonical" href="https://omarafet.github.io/rustdust/">
+
+  <!-- Schema.org structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "rustdust",
+    "description": "Find and clean Rust target/ directories to free disk space",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS, Linux, Windows",
+    "programmingLanguage": "Rust",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://github.com/omarafet/rustdust",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+    :root{
+      --bg:#0d1117;
+      --surface:#161b22;
+      --border:#30363d;
+      --text:#e6edf3;
+      --muted:#7d8590;
+      --accent:#f0883e;
+      --green:#3fb950;
+      --red:#f85149;
+      --blue:#58a6ff;
+      --font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+      --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    }
+
+    html{scroll-behavior:smooth}
+
+    body{
+      font-family:var(--font-sans);
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.6;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    a{color:var(--blue);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* --- Hero --- */
+    .hero{
+      max-width:720px;
+      margin:0 auto;
+      padding:80px 24px 48px;
+      text-align:center;
+    }
+    .hero h1{
+      font-size:3rem;
+      font-weight:800;
+      letter-spacing:-0.03em;
+      margin-bottom:8px;
+    }
+    .hero h1 span{color:var(--accent)}
+    .hero .tagline{
+      font-size:1.2rem;
+      color:var(--muted);
+      margin-bottom:32px;
+    }
+
+    .install-box{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:16px 24px;
+      display:inline-block;
+      font-family:var(--font-mono);
+      font-size:0.95rem;
+      color:var(--green);
+      margin-bottom:48px;
+      cursor:pointer;
+      position:relative;
+      transition:border-color .2s;
+    }
+    .install-box:hover{border-color:var(--accent)}
+    .install-box .prompt{color:var(--muted);user-select:none}
+    .install-box .tooltip{
+      position:absolute;
+      top:-32px;
+      left:50%;
+      transform:translateX(-50%);
+      background:var(--accent);
+      color:var(--bg);
+      padding:2px 10px;
+      border-radius:4px;
+      font-size:0.75rem;
+      font-family:var(--font-sans);
+      opacity:0;
+      transition:opacity .2s;
+      pointer-events:none;
+    }
+    .install-box.copied .tooltip{opacity:1}
+
+    /* --- Demo --- */
+    .demo{
+      max-width:640px;
+      margin:0 auto 64px;
+      padding:0 24px;
+    }
+    .terminal{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:10px;
+      overflow:hidden;
+    }
+    .terminal-bar{
+      background:#21262d;
+      padding:10px 16px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .terminal-dot{
+      width:12px;height:12px;border-radius:50%;
+    }
+    .terminal-dot.r{background:var(--red)}
+    .terminal-dot.y{background:var(--accent)}
+    .terminal-dot.g{background:var(--green)}
+    .terminal-title{
+      flex:1;
+      text-align:center;
+      color:var(--muted);
+      font-size:0.8rem;
+      font-family:var(--font-mono);
+    }
+    .terminal-body{
+      padding:20px;
+      font-family:var(--font-mono);
+      font-size:0.85rem;
+      line-height:1.7;
+      overflow-x:auto;
+    }
+    .terminal-body .prompt{color:var(--muted)}
+    .terminal-body .cmd{color:var(--green)}
+    .terminal-body .highlight{color:var(--accent)}
+    .terminal-body .size{color:var(--green);font-weight:700}
+    .terminal-body .active{background:#30363d;display:inline-block;width:100%;margin:1px 0;padding:0 4px;border-radius:3px}
+    .terminal-body .check{color:var(--red)}
+    .terminal-body .dim{color:var(--muted)}
+
+    /* --- Features --- */
+    .features{
+      max-width:720px;
+      margin:0 auto;
+      padding:0 24px 64px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    @media(max-width:560px){.features{grid-template-columns:1fr}}
+
+    .feature{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:20px;
+    }
+    .feature h3{
+      font-size:0.95rem;
+      margin-bottom:6px;
+      color:var(--text);
+    }
+    .feature p{
+      font-size:0.85rem;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    /* --- Usage --- */
+    .usage{
+      max-width:720px;
+      margin:0 auto;
+      padding:0 24px 64px;
+    }
+    .usage h2{
+      font-size:1.4rem;
+      font-weight:700;
+      margin-bottom:16px;
+      text-align:center;
+    }
+    .usage-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    @media(max-width:560px){.usage-grid{grid-template-columns:1fr}}
+    .usage-item{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:14px 18px;
+    }
+    .usage-item code{
+      font-family:var(--font-mono);
+      font-size:0.85rem;
+      color:var(--green);
+      display:block;
+      margin-bottom:4px;
+    }
+    .usage-item p{font-size:0.8rem;color:var(--muted)}
+
+    /* --- Footer --- */
+    footer{
+      text-align:center;
+      padding:32px 24px 48px;
+      color:var(--muted);
+      font-size:0.85rem;
+    }
+    footer a{color:var(--blue)}
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <h1>rust<span>dust</span></h1>
+    <p class="tagline">Find and clean Rust <code>target/</code> directories to free disk space.</p>
+    <div class="install-box" onclick="copyInstall(this)">
+      <span class="tooltip">Copied!</span>
+      <span class="prompt">$ </span>cargo install --git https://github.com/omarafet/rustdust.git
+    </div>
+  </section>
+
+  <section class="demo">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="terminal-dot r"></div>
+        <div class="terminal-dot y"></div>
+        <div class="terminal-dot g"></div>
+        <div class="terminal-title">rustdust</div>
+      </div>
+      <div class="terminal-body">
+        <div><span class="prompt">$ </span><span class="cmd">rustdust ~/projects</span></div>
+        <br>
+        <div>Found 5 <span class="highlight">target/</span> directories totaling <span class="size">14.72 GB</span> <span class="dim">(379ms)</span></div>
+        <br>
+        <div>Select directories to delete <span class="dim">(Space to toggle, Enter to confirm)</span></div>
+        <div class="active"> &gt; <span class="check">[x]</span> ~/projects/big-app/target <span class="dim">(6.48 GB)</span></div>
+        <div class="active"> &gt; <span class="check">[x]</span> ~/projects/web-api/target <span class="dim">(4.21 GB)</span></div>
+        <div>   [ ] ~/projects/cli-tool/target <span class="dim">(2.17 GB)</span></div>
+        <div>   [ ] ~/projects/utils/target <span class="dim">(1.05 GB)</span></div>
+        <div>   [ ] ~/projects/playground/target <span class="dim">(812.30 MB)</span></div>
+        <br>
+        <div><span class="dim">Freed</span> <span class="size">10.69 GB</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature">
+      <h3>Parallel scanning</h3>
+      <p>Rayon work-stealing parallelizes both directory traversal and size calculation across all CPU cores.</p>
+    </div>
+    <div class="feature">
+      <h3>Intelligent cache</h3>
+      <p>Binary cache with mtime invalidation. Repeat scans return near-instantly.</p>
+    </div>
+    <div class="feature">
+      <h3>macOS optimized</h3>
+      <p>Uses <code>getattrlistbulk</code> to batch readdir+stat into a single syscall on APFS.</p>
+    </div>
+    <div class="feature">
+      <h3>Cross-platform</h3>
+      <p>Works on macOS, Linux, and Windows. Platform optimizations applied automatically.</p>
+    </div>
+  </section>
+
+  <section class="usage">
+    <h2>Usage</h2>
+    <div class="usage-grid">
+      <div class="usage-item">
+        <code>rustdust</code>
+        <p>Scan from home directory</p>
+      </div>
+      <div class="usage-item">
+        <code>rustdust ~/projects</code>
+        <p>Scan a specific directory</p>
+      </div>
+      <div class="usage-item">
+        <code>rustdust --fresh</code>
+        <p>Ignore cache, recalculate sizes</p>
+      </div>
+      <div class="usage-item">
+        <code>rustdust --clear-cache</code>
+        <p>Delete the cache file</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/omarafet/rustdust">GitHub</a>
+    &nbsp;&middot;&nbsp; MIT License
+  </footer>
+
+  <script>
+    function copyInstall(el){
+      navigator.clipboard.writeText('cargo install --git https://github.com/omarafet/rustdust.git');
+      el.classList.add('copied');
+      setTimeout(()=>el.classList.remove('copied'),1500);
+    }
+  </script>
+</body>
+</html>

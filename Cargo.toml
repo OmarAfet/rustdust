@@ -1,0 +1,35 @@
+[package]
+name = "rustdust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Find and clean Rust target/ directories to free disk space"
+license = "MIT"
+repository = "https://github.com/omarafet/rustdust"
+keywords = ["rust", "cleanup", "disk-space", "target", "build-artifacts"]
+categories = ["development-tools", "command-line-utilities"]
+
+[dependencies]
+anyhow = "1"
+crossbeam-channel = "0.5"
+dialoguer = "0.12"
+postcard = { version = "1", features = ["alloc"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+serde_json = "1"
+tempfile = "3"
+
+[[bench]]
+name = "benchmarks"
+harness = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
